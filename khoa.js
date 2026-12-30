@@ -34,7 +34,7 @@ export async function capMk() { const mk = matMa(), muoi = crypto.getRandomValue
 export async function goiTk(n, xem) { const iv = crypto.getRandomValues(new Uint8Array(12)); return JSON.stringify({ v: 1, lap: LAP, muoi: n.muoi, iv: b64(iv), goi: b64(await C.encrypt({ name: 'AES-GCM', iv, additionalData: ma(n.h) }, await nhapAes(tu64(n.khoa), ['encrypt']), ma(JSON.stringify({ ten: n.ten, xem })))) }); }
 const tepTk = async h => { const r = await fetch('kho/nguoi/' + h + '.json', { cache: 'no-cache' }); if (r.status === 404) return null; if (!r.ok) throw new Error('nguoi ' + r.status); return r.json(); }, moTk = async (f, khoa, h) => doc(await C.decrypt({ name: 'AES-GCM', iv: tu64(f.iv), additionalData: ma(h) }, khoa, tu64(f.goi)));
 /** null = unknown name or wrong password */
-export async function vaoTk(ten, mk, nho) { const h = await soTk(ten), f = await tepTk(h); if (!f) return null; const khoa = await nhapAes(await thoTk(mk, tu64(f.muoi), f.lap), ['decrypt']); let q; try { q = await moTk(f, khoa, h); } catch (e) { return null; } await cat('chu', null); await cat('gh', null); await cat('khach', { h, khoa, ten: q.ten, nho }); phien(true); return q; }
+export async function vaoTk(ten, mk, nho) { const h = await soTk(ten), f = await tepTk(h); if (!f) return null; const khoa = await nhapAes(await thoTk(mk, tu64(f.muoi), f.lap), ['decrypt']); let q; try { q = await moTk(f, khoa, h); } catch (e) { return null; } await kho('readwrite', s => s.clear()); await cat('khach', { h, khoa, ten: q.ten, nho }); phien(true); return q; }
 
 // ---- being signed in: the opened key stays in this browser (it cannot be read out), never the password
 const PHIEN = 'fs-phien', kho = (che, f) => new Promise((ok, sai) => { const r = indexedDB.open('fs-khoa', 1); r.onupgradeneeded = () => r.result.createObjectStore('k'); r.onerror = () => sai(r.error); r.onsuccess = () => { const d = r.result, t = d.transaction('k', che), q = f(t.objectStore('k')); t.oncomplete = () => { d.close(); ok(q.result); }; t.onerror = () => { d.close(); sai(t.error); }; }; });
@@ -46,9 +46,10 @@ export const cat = (k, v) => kho(v === undefined ? 'readonly' : 'readwrite', s =
 export async function ra() { phien(false); try { await kho('readwrite', s => s.clear()); } catch (e) { /* nothing kept */ } }
 
 export async function layKhoa() { const r = await fetch('kho/khoa.json', { cache: 'no-cache' }); if (!r.ok) throw new Error('khoa ' + r.status); return r.json(); }
-export async function lay(khoa, ten) { const r = await fetch('kho/' + ten + '.bin', { cache: 'no-cache' }); if (!r.ok) throw new Error(ten + ' ' + r.status); return giai(khoa, await r.arrayBuffer(), ten); }
-export const danhSach = async khoa => doc(await lay(khoa, 'ds')), docJson = doc;
-export async function layQuyen() { const r = await fetch('kho/quyen.json', { cache: 'no-cache' }); if (!r.ok) throw new Error('quyen ' + r.status); return r.json(); }
+/** goc: folder of another building's page, for the front page */
+export async function lay(khoa, ten, goc = '') { const r = await fetch(goc + 'kho/' + ten + '.bin', { cache: 'no-cache' }); if (!r.ok) throw new Error(ten + ' ' + r.status); return giai(khoa, await r.arrayBuffer(), ten); }
+export const danhSach = async (khoa, goc) => doc(await lay(khoa, 'ds', goc)), docJson = doc;
+export async function layQuyen(goc = '') { const r = await fetch(goc + 'kho/quyen.json', { cache: 'no-cache' }); if (!r.ok) throw new Error('quyen ' + r.status); return r.json(); }
 /** which design to show, and the way to its files. xin: the id asked for in the address. id missing in the answer = the visitor has to sign in */
 export async function vaoCua(xin) {
   const Q = (await layQuyen()).tk, xem = Object.entries(Q).filter(([, t]) => t.khoa).map(([id, t]) => ({ id, ten: t.ten, nhom: t.nhom, con: t.con, khoa: t.khoa, cong: true })), ra_ = {}; let id = xin, p8 = null; const chu = await dangGiu(), k = chu ? null : await dangGiu('khach');
