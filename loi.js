@@ -9,11 +9,11 @@ export function taoLoi(DA, DEN, M, { mau }) {
   const kieu = i => D[i].t, trang = i => M.loai[kieu(i)].mot, moiDen = Array.from({ length: SO }, (_, i) => i), MOI = moiDen.filter(i => !trang(i)), THU = Object.keys(DA.loai_den);
   const VUNG = [{ id: 'all', ten: 'Cả tòa nhà', mo: 'mọi đèn', con: [], ds: moiDen }, ...DA.vung.map(v => { const con = DAY.filter(d => d.vung === v.id), ds = con.flatMap(d => d.ds); return { ...v, con, ds, trang: trang(ds[0]) }; })], vungCua = i => VUNG.find(v => v.id === dayCua[i].vung);
   // ---- lamp settings: c colour (linear, largest part 1), ma its code, l level 0..1, r how the lamp makes it. one code is always one colour
-  const nho = new Map(DA.mau.filter(m => m.c).map(m => [m.ma, m.c])), cuaMa = ma => { if (!nho.has(ma)) nho.set(ma, mauTuHex(ma) || [1, 1, 1]); return nho.get(ma); }, TEN = new Map(DA.mau.map(m => [m.ma, m.ten])), MA0 = DA.mau[0].ma;
+  const nho = new Map(DA.mau.filter(m => m.c).map(m => [m.ma, m.c])), cuaMa = ma => { if (!nho.has(ma)) nho.set(ma, mauTuHex(ma) || [1, 1, 1]); return nho.get(ma); }, TEN = new Map(DA.mau.map(m => [m.ma, m.ten])), TENX = new Map([...(DA.mau_dip || []), ...DA.mau].map(m => [m.ma, m.ten])), MA0 = DA.mau[0].ma;
   const lamp = (c, ma, l, i, r) => ({ c, ma, l, r: r || M.cachPha(c, kieu(i)) }), den = [], nhanh = []; let chon = new Set(moiDen), cu = [], moi = [], moc = null, tw = 0, toiDau = null, cho = false, tiLe = null;
   const gui = (i, s = den[i]) => { const k = s.r.lm * s.l / 1000 * DA.bao_tri; mau(i, s.r.anh.map(v => v * k)); }, dat = (i, s) => { den[i] = s; if (!xem) gui(i); }; let xem = null;
   const bao = () => { if (cho) return; cho = true; requestAnimationFrame(() => { cho = false; for (const f of nhanh) f(api); }); };
-  const theoCanh = q => MOI.map(i => { const m = q.muc[dayCua[i].vung]; if (!m) return null; const s = lamp(cuaMa(m[0]), m[0], 0, i); s.l = m[1] <= 1 ? m[1] : Math.min(1, m[1] / s.r.lm); return [i, s]; }).filter(Boolean);
+  const theoCanh = q => MOI.map(i => { let m = q.muc[dayCua[i].vung]; if (!m) return null; if (Array.isArray(m[0])) m = m[+(dayCua[i].xen || '')[i - dayCua[i].tu] || 0]; /* two colours in turn, pier by pier */ const s = lamp(cuaMa(m[0]), m[0], 0, i); s.l = m[1] <= 1 ? m[1] : Math.min(1, m[1] / s.r.lm); return [i, s]; }).filter(Boolean);
   moiDen.forEach(i => { den[i] = lamp(cuaMa(MA0), MA0, 1, i); }); theoCanh(DA.canh[0]).forEach(([i, s]) => { den[i] = s; }); const GOC = den.slice(); moiDen.forEach(i => gui(i));
 
   // ---- undo
@@ -80,7 +80,7 @@ export function taoLoi(DA, DEN, M, { mau }) {
   /** lowest power for the same light if the second lumen set of the maker is the right one */
   const wattThap = i => { const L = M.loai[kieu(i)], b = L.bien && L.bien.lm; return b ? kenh(i).reduce((s, v, j) => s + v * L.w[j] / b[j], 0) * dv(i) : watt(i); };
   function tom(a = ds()) {
-    let w = 0, m = 0, n = 0, t = 0; const S = new Map(); for (const i of a) { w += watt(i); m += wattMax(i); n += luoi(i); t += wattThap(i); } const mD = a.some(i => !trang(i)) ? a.filter(i => !trang(i)) : a; for (const i of mD) { const s = den[i], k = s.ma + (s.r.rieng ? s.r.d.map(v => v.toFixed(3)).join() : ''); if (!S.has(k)) S.set(k, { c: s.c, ma: s.ma, ten: s.r.rieng ? s.ma : TEN.get(s.ma) || s.ma, hs: hsv(s.c), l: s.l }); }
+    let w = 0, m = 0, n = 0, t = 0; const S = new Map(); for (const i of a) { w += watt(i); m += wattMax(i); n += luoi(i); t += wattThap(i); } const mD = a.some(i => !trang(i)) ? a.filter(i => !trang(i)) : a; for (const i of mD) { const s = den[i], k = s.ma + (s.r.rieng ? s.r.d.map(v => v.toFixed(3)).join() : ''); if (!S.has(k)) S.set(k, { c: s.c, ma: s.ma, ten: s.r.rieng ? s.ma : TENX.get(s.ma) || s.ma, hs: hsv(s.c), l: s.l }); }
     const T = THU.find(k => mD.some(i => kieu(i) === k)), g = mD.filter(i => kieu(i) === T), k0 = kenh(g[0]), cungK = g.every(i => kenh(i).every((v, j) => Math.abs(v - k0[j]) < .003)), q = [...S.values()], tr = trang(mD[0]); return { haiLoai: g.length < mD.length, so: a.length, w, wMax: m, wLuoi: n, wThap: t, pt: w / m, mau: q, cung: q.length === 1, ma: q.length === 1 ? q[0].ma : '', ten: q.length === 1 ? q[0].ten : 'Nhiều màu', hs: q[0].hs, sang: tr ? w / m : muc(g), kenh: cungK ? k0 : null, trang: tr, loai: T };
   }
   const css = (c, k = 1) => 'rgb(' + c.map(x => Math.round(srgb(kep(x * k, 0, 1)) * 255)).join() + ')', K0 = THU.find(k => !M.loai[k].mot);
