@@ -1,5 +1,5 @@
 // Labels beside the building, one per floor: colour, name, % of power. A thin line ties each label to its floor; they follow the camera and never overlap.
-import { ghi } from './ngu.js?v=c48af9e95c';
+import { ghi } from './ngu.js?v=ff84113f24';
 const kep = (v, a, b) => Math.min(b, Math.max(a, v)), NS = 'http://www.w3.org/2000/svg';
 
 /** hop: layer over the picture. gioi(): px at the edges of the picture the labels keep clear of. bam(id): a label was pressed. doiBen(): the labels changed to the other side of the building */

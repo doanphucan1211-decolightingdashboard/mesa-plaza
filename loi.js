@@ -1,5 +1,5 @@
 // What every lamp is set to, which lamps are chosen, and the watts that go with it. No page code and no project numbers in here: DA = du_an.json, M = colour model (mau.js).
-import { kep, mauTuHex, hexTuMau, docHex, hsv, tuHsv, chuan1, lin, srgb } from './mau.js?v=c48af9e95c';
+import { kep, mauTuHex, hexTuMau, docHex, hsv, tuHsv, chuan1, lin, srgb } from './mau.js?v=ff84113f24';
 const thuong = t => t[0].toLowerCase() + t.slice(1), hai = (v, n) => Math.round(v).toString(16).padStart(n, '0');
 
 /** DEN: lamps from the data file (g, t, s, c, a, d, L, dv); mau(i, rgb): light of lamp i for the picture, linear RGB per thousand lumens */
@@ -64,7 +64,7 @@ export function taoLoi(DA, DEN, M, { mau }) {
   /** several lamps keep their proportions, also after 0; white lamps alone all get the same power */
   function datSang(v) { if (!moc) batDau(); let goc = moc, q = chinh(), m = muc(q, goc); const K = chuan(); v = kep(v, 0, 1); if (v <= .004) nhoTi(goc); else if (m <= .004 && tiLe && ds().every(i => tiLe.has(i))) { goc = goc.map((s, i) => tiLe.has(i) ? { ...s, l: tiLe.get(i) } : s); m = muc(q, goc); } const chi = q.every(bt); for (const i of chon) { const s = goc[i]; if (bt(i)) { dat(i, { ...s, l: v > .004 && (chi || m <= .004 || s.l > .02) ? 1 : 0 }); continue; } dat(i, { ...s, l: !K && !DA.don_sac ? v : kep(m > .004 ? s.l / m * v : trang(i) ? v : M.bang(s.c, v, K, kieu(i)), 0, 1) }); } bao(); }
   /** a sample colour at the brightness it has in its own scene */
-  function mauSan(ma) { const q = (DA.canh_goc || DA.canh).find(x => x.muc && Object.values(x.muc).every(m => m[0] === ma)); if (!q) return; const sau = chup(); theoCanh(q).forEach(([i, s]) => { if (chon.has(i)) sau[i] = s; }); doiSang(sau); }
+  function mauSan(ma) { const q = [...(DA.canh_goc || DA.canh), ...(DA.canh_an || [])].find(x => x.muc && Object.values(x.muc).every(m => m[0] === ma)); if (!q) return; const sau = chup(); theoCanh(q).forEach(([i, s]) => { if (chon.has(i)) sau[i] = s; }); doiSang(sau); }
   /** channel j of the chosen colour lamps to v (0..1), the other channels stay */
   function datKenh(j, v) { if (!moc) batDau(); for (const i of mauDs()) { const s = moc[i], k = s.r.d.map(x => x * s.l); if (j >= k.length) continue; k[j] = kep(v, 0, 1); const q = M.tuKenh(k, kieu(i)); dat(i, q ? lamp(q.c, hexTuMau(q.c), q.l, i, q.r) : { ...s, l: 0 }); } bao(); }
   // from colour A to colour B across the chosen lamps. A, B: { ma, sang }; the mix goes through light (cube root of each part), so the middle is neither grey nor dark
