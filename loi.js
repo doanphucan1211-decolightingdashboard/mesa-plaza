@@ -13,7 +13,7 @@ export function taoLoi(DA, DEN, M, { mau }) {
   const lamp = (c, ma, l, i, r) => ({ c, ma, l, r: r || M.cachPha(c, kieu(i)) }), den = [], nhanh = []; let chon = new Set(moiDen), cu = [], moi = [], moc = null, tw = 0, toiDau = null, cho = false, tiLe = null;
   const gui = (i, s = den[i]) => { const k = s.r.lm * s.l / 1000 * DA.bao_tri; mau(i, s.r.anh.map(v => v * k)); }, dat = (i, s) => { den[i] = s; if (!xem) gui(i); }; let xem = null;
   const bao = () => { if (cho) return; cho = true; requestAnimationFrame(() => { cho = false; for (const f of nhanh) f(api); }); };
-  const theoCanh = q => MOI.map(i => { let m = q.muc[dayCua[i].vung]; if (!m) return null; if (Array.isArray(m[0])) m = m[+(dayCua[i].xen || '')[i - dayCua[i].tu] || 0]; /* two colours in turn, pier by pier */ const s = lamp(cuaMa(m[0]), m[0], 0, i); s.l = m[1] <= 1 ? m[1] : Math.min(1, m[1] / s.r.lm); return [i, s]; }).filter(Boolean);
+  const theoCanh = q => MOI.map(i => { const m = q.muc[dayCua[i].vung]; if (!m) return null; const s = lamp(cuaMa(m[0]), m[0], 0, i); s.l = m[1] <= 1 ? m[1] : Math.min(1, m[1] / s.r.lm); return [i, s]; }).filter(Boolean);
   moiDen.forEach(i => { den[i] = lamp(cuaMa(MA0), MA0, 1, i); }); theoCanh(DA.canh[0]).forEach(([i, s]) => { den[i] = s; }); const GOC = den.slice(); moiDen.forEach(i => gui(i));
 
   // ---- undo
