@@ -1,5 +1,5 @@
 // The owner's scene list: order, names, delete, add. Kept on this device first; "for everybody" writes one small file into the page's repository with a key the owner makes on GitHub.
-import { khoaLai } from './khoa.js?v=f71216c979'; import { ghiKho, voiMa } from './gh.js?v=f71216c979'; import { dich } from './ngu.js?v=f71216c979';
+import { khoaLai } from './khoa.js?v=2d3638c52e'; import { ghiKho, voiMa } from './gh.js?v=2d3638c52e'; import { dich } from './ngu.js?v=2d3638c52e';
 const CHO = k => 'fs-' + k + '-canh-sua', doc = k => { try { return JSON.parse(localStorage.getItem(CHO(k))); } catch (e) { return null; } };
 /** put the owner's list in place of the one in du_an.json. xa: the published list (or null) */
 export function dat(DA, xa) {

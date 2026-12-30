@@ -215,7 +215,7 @@ const FS_PHIM = FS_TONE.replace('uniform sampler2D a;uniform sampler2D b;', TROI
 const VS_DO = DAU + `in vec3 p;uniform mat4 uM;out vec3 P;void main(){P=p;gl_Position=uM*vec4(p,1.);}`;
 const FS_DO = DAU + `in vec3 P;out vec4 o;uniform vec3 uEye;void main(){vec3 e=fract(min(length(P-uEye)/800.,.9999)*vec3(1.,255.,65025.));e-=e.yzz*vec3(1./255.,1./255.,0.);o=vec4(e,1.);}`;
 // ---------------------------------------------------------------- engine
-import { taoXe } from './xe.js?v=f71216c979';
+import { taoXe } from './xe.js?v=2d3638c52e';
 export async function taoMay(cv, DA, goc, bao) {
   const gl = cv.getContext('webgl2', { antialias: false, alpha: false, depth: false, powerPreference: 'high-performance', preserveDrawingBuffer: false });
   if (!gl) throw new Error('webgl2');
@@ -447,7 +447,7 @@ export async function taoMay(cv, DA, goc, bao) {
   // ---- background work for the graphics chip, in portions of about 13 ms measured on the chip itself, so the page never waits. A generator gives back which part of one full sample it has just asked for
   let viecM = null, rao = null, raoT = 0, raoC = 0, henB = 0, msMau = 10; const huyViec = () => { viecM = null; if (rao) gl.deleteSync(rao); rao = null; }, manh = () => msMau > 18 ? 3 : 0;
   function bom() {
-    henB = 0; if (!viecM || dangChup || gl.isContextLost()) return; if (rao) { if (gl.clientWaitSync(rao, 0, 0) === gl.TIMEOUT_EXPIRED) { henB = setTimeout(bom, 2); return; } gl.deleteSync(rao); rao = null; if (raoC > .05) msMau = msMau * .5 + (performance.now() - raoT) / raoC * .5; } if (P && P.dong) return;
+    henB = 0; if (!viecM || dangChup || gl.isContextLost()) return; if (rao) { if (gl.clientWaitSync(rao, 0, 0) === gl.TIMEOUT_EXPIRED) { henB = setTimeout(bom, 2); return; } gl.deleteSync(rao); rao = null; if (raoC > .05) msMau = msMau * .5 + (performance.now() - raoT) / raoC * .5; } if (P && P.dong && P.co <= P.lop.length) return;
     raoC = 0; while (raoC * msMau < 13) { const r = viecM.next(); if (r.done) { viecM = null; break; } raoC += r.value; } rao = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0); raoT = performance.now(); gl.flush(); henB = setTimeout(bom, 2);
   }
   function* mauAnh(b, i) { const n = manh(); if (!n) { mot(v0, b, i); yield 1; } else for (let j = 1; j <= n; j++) { mot(v0, b, i, j, n); yield 1 / n; } cong(b, i); }
@@ -494,7 +494,7 @@ export async function taoMay(cv, DA, goc, bao) {
   function chayPhim(t) { // true: this frame is done
     const dt = Math.min(100, t - P.t), toc = P.toc ? P.toc() : 1, coDoi = hienPho && kieuXem !== 2 && P.tienDo >= 1; /* street life starts when all pictures are there: until then the whole chip works on them */ P.t = t; if (XE) XE.di(dt / 1000, toc, coDoi && (P.tt === 'chay' || P.tt === 'nuong')); if (P.gio !== undefined && P.tt !== 'cho' && coDoi) P.gio += dt / 1000 * toc; P.tocNay = toc; if (XE && P.tt === 'chay') doXe(dt); if (P.tt !== 'cho' && (ban || banMau)) { if (P.tt === 'chay') P.tam(); boPhim(); P.tt = 'cho'; banMau = true; if (cv.width !== coCv[0]) doiCo(); return false; } // somebody turned the building: show it live, then make the pictures again
     if (P.tt === 'cho') { if (ban || banMau) return false; P.w0 = null; if (lan < soMau && !(coNen() && !nenThieu() && (P.w0 = tach(mau.subarray(0, api.nen.goc.length).map((v, i) => v / WB[i % 3]))))) return false; huyViec(); P.tt = 'nuong'; viecM = nuong(); }
-    if (P.tt === 'nuong' && P.co >= (P.som() ? 2 : P.lop.length + 1)) { P.tt = 'chay'; if (netXe) datNet(); } if (P.tt === 'chay') P.dong = tron_(P.w = P.khung(dt / 1000, P.co > P.lop.length)); else if (P.tt === 'nuong' && P.co && XE && XE.san) tron_([1]); if (viecM && !henB && !P.dong) bom(); return true;
+    if (P.tt === 'nuong' && P.co >= (P.som() ? 2 : P.lop.length + 1)) { P.tt = 'chay'; if (P.co > P.lop.length) P.tienDo = 1; if (netXe) datNet(); } if (P.tt === 'chay') P.dong = tron_(P.w = P.khung(dt / 1000, P.co > P.lop.length)); else if (P.tt === 'nuong' && P.co && XE && XE.san) tron_([1]); if (viecM && !henB && (!P.dong || P.co > P.lop.length)) bom(); return true;
   }
   function tron_(w) { // one frame of a moving scene
     const K = [], cham = P.am ? Array.from({ length: 4 }, (_, j) => P.am + j).filter(i => i < w.length) : []; if (P.am) { P.am += 4; P.cu = ''; if (P.am >= w.length) P.am = 0; } for (let i = 0; i < w.length; i++) if (Math.abs(w[i]) > 1e-5) K.push(i); const ma = K.map(i => i + ':' + w[i]).join(), doi = ma !== P.cu, song = hienPho && kieuXem !== 2 && P.kt && P.tienDo >= 1; if (!doi && !song) return false; P.cu = ma; const pw = new Float32Array(8), pl = new Float32Array(8); for (const i of cham) if (!K.includes(i)) K.push(i); K.slice(0, 8).forEach((i, j) => { pw[j] = w[i]; pl[j] = i; });
