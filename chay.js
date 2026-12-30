@@ -1,7 +1,7 @@
 // Scenes that move by themselves, played the way a DMX controller does it: every lamp is one point of light, and its channels fade in straight lines between approved colours, round and round.
 // kieu 'nha': the whole building changes together. 'dang': the next colour climbs floor by floor. canh: the colours in order, a scene number, or { canh, mau } = the colour of its lowest floors for the whole house.
 // Light adds up, so every moment of such a scene is a mix of a few finished pictures (lop). buoc() gives the parts of that mix (number 0 = the picture at the start), den() the lamps that belong to it.
-import { kep, hexTuMau } from './mau.js?v=5f869c1861';
+import { kep, hexTuMau } from './mau.js?v=d49e8b4a72';
 const em = x => { x = kep(x, 0, 1); return x * x * (3 - 2 * x); };
 export function taoPhim(loi, DA, q) {
   const C = id => (DA.canh_goc || DA.canh).find(c => c.id === id), Z = q.tang || ['cc', 't1', 't2', 't3'], n = Z.length;

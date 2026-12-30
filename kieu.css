@@ -217,3 +217,6 @@ body{cursor:default;-webkit-user-select:none;user-select:none;caret-color:transp
 @media (max-width:820px) and (orientation:portrait){.canhs-dau:has(.chay:not([hidden])){flex-wrap:wrap}.canhs-dau .dip{max-width:100%}.chay{order:3;width:100%;height:42px;padding:0 10px;gap:8px}.chay p{margin:0 auto 0 0;text-align:left;font-size:12.5px;line-height:16px}.chay p i{display:block;height:0;overflow:hidden}.chay label{display:none}.chay input{width:96px;flex:none}.chay button{height:36px}}
 .chay i{font-style:normal}.chay.cho i{display:none}
 @media (max-width:820px) and (orientation:portrait) and (max-height:720px){.canhs-dau:has(.chay:not([hidden]))+.canh-hang :is(.canh-ds img,.luu svg){height:84px}.canhs-dau:has(.chay:not([hidden]))+.canh-hang .luu svg{padding:32px 0}}
+/* close to a lamp the lit wall fills the picture: a dark veil under the top row and the scene row keeps the words readable */
+@media (min-width:821px){.hinh.can .dau{isolation:isolate}.hinh.can .goc button,.hinh.can .ngu button,.hinh.can .ten h1{color:#fff}}
+@media (max-width:820px) and (orientation:portrait){.hinh.can::after{inset:0;height:auto;background:linear-gradient(0deg,rgba(10,11,12,.7),rgba(10,11,12,0)) bottom/100% 84px no-repeat,linear-gradient(180deg,rgba(10,11,12,.72),rgba(10,11,12,0)) top/100% 96px no-repeat}.hinh.can .dau>.ten{z-index:1}}
