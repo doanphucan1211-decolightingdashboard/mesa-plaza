@@ -1,5 +1,5 @@
 // What every lamp is set to, which lamps are chosen, and the watts that go with it. No page code and no project numbers in here: DA = du_an.json, M = colour model (mau.js).
-import { kep, mauTuHex, hexTuMau, docHex, hsv, tuHsv, chuan1, lin, srgb } from './mau.js';
+import { kep, mauTuHex, hexTuMau, docHex, hsv, tuHsv, chuan1, lin, srgb } from './mau.js?v=c48af9e95c';
 const thuong = t => t[0].toLowerCase() + t.slice(1), hai = (v, n) => Math.round(v).toString(16).padStart(n, '0');
 
 /** DEN: lamps from the data file (g, t, s, c, a, d, L, dv); mau(i, rgb): light of lamp i for the picture, linear RGB per thousand lumens */
