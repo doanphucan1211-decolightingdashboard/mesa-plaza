@@ -5,8 +5,8 @@ import { taoMau } from './mau.js';
 const RAD = Math.PI / 180, kep = (v, a, b) => Math.min(b, Math.max(a, v));
 
 /** loads the building and joins picture, lamps and camera. tien(0..1) = progress; cham(i, {them, lai}) = lamp i was tapped (lai: its line was already chosen); khiGoc(k) = view k reached, -1 = free; khiDong() = first touch */
-export async function khoiDong({ DA, canh, cv, lop, goc = 'du_lieu/', tien, cham, chamTrong, khiGoc, khiDong, khiRe, khiGan, le }) {
-  const may = await taoMay(cv, DA, goc, tien), loi = taoLoi(DA, may.DEN, taoMau(DA.loai_den, DA.can_trang), { mau: may.mau }), quay = taoQuay({ DA, may, loi, canh, cv, lop, cham, chamTrong, khiGoc, khiDong, khiRe, khiGan, le }); return { may, loi, quay };
+export async function khoiDong({ DA, canh, cv, lop, goc = 'du_lieu/', nap = fetch, tien, cham, chamTrong, khiGoc, khiDong, khiRe, khiGan, le }) {
+  const may = await taoMay(cv, DA, t => nap(goc + t), tien), loi = taoLoi(DA, may.DEN, taoMau(DA.loai_den, DA.can_trang), { mau: may.mau }), quay = taoQuay({ DA, may, loi, canh, cv, lop, cham, chamTrong, khiGoc, khiDong, khiRe, khiGan, le }); return { may, loi, quay };
 }
 
 export function taoQuay({ DA, may, loi, canh, cv, lop, cham, chamTrong, khiGoc = () => {}, khiDong = () => {}, khiRe = () => {}, khiGan = () => {}, le }) {

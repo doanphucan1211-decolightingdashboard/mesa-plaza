@@ -169,7 +169,7 @@ export async function taoMay(cv, DA, goc, bao) {
   // ---- download with progress
   const TEP = ['khoi.png', 'nha.png', 'phong.webp', 'cay.webp', 'pho.png', 'bien.png'], NANG = TEP.map(t => DA.nang && DA.nang[t] || 100), coDa = TEP.map(() => 0); const bc = () => bao && bao(coDa.reduce((s, x, i) => s + Math.min(x, 1) * NANG[i], 0) / NANG.reduce((s, x) => s + x, 0));
   const tai = async (t, i) => {
-    const r = await fetch(goc + t); if (!r.ok) throw new Error(t + ' ' + r.status); if (!r.body || !r.body.getReader) { const b = await r.arrayBuffer(); coDa[i] = 1; bc(); return b; }
+    const r = await goc(t); if (!r.ok) throw new Error(t + ' ' + r.status); if (!r.body || !r.body.getReader) { const b = await r.arrayBuffer(); coDa[i] = 1; bc(); return b; }
     const rd = r.body.getReader(), K = []; let n = 0; for (;;) { const { done, value } = await rd.read(); if (done) break; K.push(value); n += value.length; coDa[i] = Math.min(.98, n / 1000 / NANG[i]); bc(); } const o = new Uint8Array(n); n = 0; for (const k of K) { o.set(k, n); n += k.length; } coDa[i] = 1; bc(); return o.buffer;
   };
   const [bK, bN, bP, bC, bS, bB] = await Promise.all(TEP.map(tai));
