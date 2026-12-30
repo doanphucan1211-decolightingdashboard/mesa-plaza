@@ -1,13 +1,13 @@
 // Scenes that move by themselves, played the way a DMX controller does it: every lamp is one point of light, and its channels fade in straight lines between approved colours, round and round.
 // kieu 'nha': the whole building changes together. 'dang': the next colour climbs floor by floor. canh: the colours in order, a scene number, or { canh, mau } = the colour of its lowest floors for the whole house.
 // Light adds up, so every moment of such a scene is a mix of a few finished pictures (lop). buoc() gives the parts of that mix (number 0 = the picture at the start), den() the lamps that belong to it.
-import { kep, hexTuMau } from './mau.js?v=15484decec';
+import { kep, hexTuMau } from './mau.js?v=f71216c979';
 const em = x => { x = kep(x, 0, 1); return x * x * (3 - 2 * x); };
-export function taoPhim(loi, DA, q) {
-  const C = id => (DA.canh_goc || DA.canh).find(c => c.id === id), Z = q.tang || ['cc', 't1', 't2', 't3'], n = Z.length;
+export function taoPhim(loi, DA, q, tenDau = '') {
+  const C = id => DA.canh.find(c => c.id === id) || (DA.canh_goc || DA.canh).find(c => c.id === id), Z = q.tang || ['cc', 't1', 't2', 't3'], n = Z.length;
   const kenh = s => s.r.d.map(v => v * s.l), tron = (a, b, u, i) => { if (a === b || u <= 0) return a; if (u >= 1) return b; const x = kenh(a), y = kenh(b), k = loi.M.tuKenh(x.map((v, j) => v + (y[j] - v) * u), loi.kieu(i)); return k ? { c: k.c, ma: hexTuMau(k.c), l: k.l, r: k.r } : { ...a, l: 0 }; };
   const lop = [], so = new Map(), them = (ma, f) => { if (!so.has(ma)) so.set(ma, lop.push(f())); return so.get(ma); }, bac = loi.D.map((_, i) => Math.max(0, Z.indexOf(loi.vungCua(i).id)));
-  const mau = q.canh.map(v => { const c = C(v.canh ?? v), m = c.muc, k = them(JSON.stringify(v), () => loi.theo(v.mau ? Object.fromEntries(Z.map(z => [z, z === 'cc' ? m.cc : m.t1])) : m)); return { k, den: lop[k - 1], ten: v.mau || c.ten }; });
+  const mau = q.canh.map(v => { const c = C(v.canh ?? v), m = c.muc, k = them(JSON.stringify(v), () => c.s ? loi.denCanh(c) /* the owner changed this scene */ : loi.theo(v.mau ? Object.fromEntries(Z.map(z => [z, z === 'cc' ? m.cc : m.t1])) : m)); return { k, den: lop[k - 1], ten: v.mau || c.ten }; });
   // a lamp that can only be on or off switches at the first moment of the change, so the change begins from one more picture: the old colours with the new on/off (a2)
   const doiBat = (a, b) => a.den.some((s, i) => loi.batTat(i) && s.l !== b.den[i].l) ? { k: them(a.k + '~' + b.k, () => a.den.map((s, i) => loi.batTat(i) ? b.den[i] : s)), den: a.den.map((s, i) => loi.batTat(i) ? b.den[i] : s) } : a;
   // each part: from tu to toi, u(lamp, x) = how far that lamp is at x (0..1), w(x, W) = the mix of pictures. In 'dang' the pictures in between have the lowest 1, 2, 3 floors in the new colour
@@ -24,7 +24,7 @@ export function taoPhim(loi, DA, q) {
     som: () => p === D0 || dau && t <= giu(),
     /** the pictures have to be made again: a blend from the start picture begins anew from where it is */
     nghi() { if (p === D0) { D0.tu = den(); t = 0; } },
-    /** what is going on: [word, colour, seconds left] */
-    get tin() { const g = giu(), nghi = t < g; return [nghi ? 'Giữ' : 'Sang', nghi ? p.tenTu : p.tenToi, Math.max(1, Math.ceil(nghi ? g - t : g + doi() - t))]; }
+    /** what is going on: the colour before, the one now (sang: on its way to it), the one after, seconds left */
+    get tin() { const g = giu(), nghi = t < g, T = j => mau[(j + mau.length * 2) % mau.length].ten, m = k + (nghi ? 0 : 1), con = Math.max(1, Math.ceil(nghi ? g - t : g + doi() - t)), dau_ = tenDau === T(0) ? '' : tenDau; return p === D0 ? { truoc: dau_, nay: T(0), sau: T(1), sang: !!dau_, con } : { truoc: dau && nghi ? dau_ : T(m - 1), nay: T(m), sau: T(m + 1), sang: !nghi, con }; }
   };
 }

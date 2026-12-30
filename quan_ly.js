@@ -1,7 +1,7 @@
 // Sign in: the owner, or a visitor account. Loaded only when the corner button is used.
-import { layKhoa, mo, giu, dangGiu, ra, danhSach, vaoTk } from './khoa.js?v=15484decec'; import { ghi, thuoc } from './ngu.js?v=15484decec'; import { tao } from './gh.js?v=15484decec';
+import { layKhoa, mo, giu, dangGiu, ra, danhSach, vaoTk } from './khoa.js?v=f71216c979'; import { ghi, thuoc } from './ngu.js?v=f71216c979'; import { tao } from './gh.js?v=f71216c979';
 let ds = null, chia = {}, hop = null;
-const kieu = new Promise(ok => { const l = tao('link', { rel: 'stylesheet', href: 'quan_ly.css?v=15484decec' }); l.onload = l.onerror = ok; document.head.append(l); });
+const kieu = new Promise(ok => { const l = tao('link', { rel: 'stylesheet', href: 'quan_ly.css?v=f71216c979' }); l.onload = l.onerror = ok; document.head.append(l); });
 const dau = (on, ten) => { const b = document.getElementById('dangNhap'); if (!b) return; b.classList.toggle('da-vao', on); const t = !on ? 'Đăng nhập' : ten ? 'Tài khoản ' + ten : 'Quản trị'; thuoc(b, 'title', t); ghi(b.querySelector('span'), t); document.dispatchEvent(new CustomEvent('fs-chu', { detail: on && !ten ? { ds, ...chia } : null })); };
 function hopMoi(lop, ten) { if (hop) hop.remove(); const h = hop = tao('dialog', { class: 'ql ' + lop, 'aria-label': ten }); h.addEventListener('close', () => { h.remove(); if (hop === h) hop = null; }); h.addEventListener('pointerdown', e => { if (e.target === h) h.close(); }); for (const n of ['keydown', 'keyup']) h.addEventListener(n, e => e.stopPropagation()); document.body.append(h); h.showModal(); return h; }
 
