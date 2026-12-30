@@ -19,7 +19,7 @@ export function taoLoi(DA, DEN, M, { mau }) {
 
   // ---- undo
   const cung = (a, b) => a === b || Math.abs(a.l - b.l) < 1e-6 && a.ma === b.ma && a.r.d.every((v, j) => Math.abs(v - b.r.d[j]) < 1e-4), chup = () => den.slice(), giong = (a, b) => a.every((s, i) => cung(s, b[i]));
-  const dut = () => { if (!tw) return; cancelAnimationFrame(tw); tw = 0; const q = toiDau; toiDau = null; for (let i = 0; i < SO; i++) if (den[i] !== q[i]) dat(i, q[i]); }; // a running blend jumps to its end, never stops half way
+  let phim = null; const dut = () => { if (phim) { cancelAnimationFrame(phim.id); phim = null; luu(); bao(); } if (!tw) return; cancelAnimationFrame(tw); tw = 0; const q = toiDau; toiDau = null; for (let i = 0; i < SO; i++) if (den[i] !== q[i]) dat(i, q[i]); }; // a running blend jumps to its end, never stops half way
   const batDau = () => { if (moc) xong(); dut(); moc = chup(); }, ghi = t => { cu.push(t); if (cu.length > 100) cu.shift(); moi = []; };
   const xong = () => { if (moc && !giong(moc, den)) ghi(moc); moc = null; luu(); bao(); };
   const huy = () => { if (!moc) return false; const a = moc; moc = null; for (let i = 0; i < SO; i++) if (den[i] !== a[i]) dat(i, a[i]); bao(); return true; };
@@ -28,6 +28,8 @@ export function taoLoi(DA, DEN, M, { mau }) {
   function chuyen(sau, ms = 360) { // blend every lamp to a stored state
     dut(); toiDau = sau; const a = chup(), t0 = performance.now(); const ve = () => { const u = em || ms <= 0 ? 1 : kep((performance.now() - t0) / ms, 0, 1), k = 1 - (1 - u) ** 3; for (let i = 0; i < SO; i++) { const p = a[i], q = sau[i]; if (p === q) continue; dat(i, u >= 1 ? q : lamp(p.c.map((v, j) => v + (q.c[j] - v) * k), q.ma, p.l + (q.l - p.l) * k, i)); } bao(); if (u < 1) tw = requestAnimationFrame(ve); else { tw = 0; toiDau = null; luu(); } }; ve();
   }
+  /** plays on until somebody changes a lamp: buoc(seconds) gives the next setting of all lamps or null. The figures follow four times a second */
+  function phat(buoc) { batDau(); ghi(moc); moc = null; let t0 = performance.now(), so = 0; const p = phim = {}, ve = () => { if (phim !== p) return; p.id = requestAnimationFrame(ve); const t = performance.now(), d = t - t0; if (d < 30) return; t0 = t; const s = buoc(Math.min(d, 250) / 1000); if (s) for (let i = 0; i < SO; i++) if (s[i] !== den[i]) dat(i, s[i]); if (t - so > 240) { so = t; bao(); } }; p.id = requestAnimationFrame(ve); bao(); }
   const doiSang = (sau, ms) => { dut(); const a = moc || chup(); moc = null; if (giong(a, sau)) return; ghi(a); chuyen(sau, ms); };
 
   // ---- the whole setting as a short text: for links, own scenes and the next visit. runs of equal lamps: code or ~channels, level (3 hex digits), number of lamps
@@ -90,7 +92,7 @@ export function taoLoi(DA, DEN, M, { mau }) {
   const api = {
     DA, M, D, den, VUNG, DAY, MAT, SO, kenh, watt, wattMax, tom, sac, nhin, css, tenChon, vungChon, vungCua, trang, batTat: bt, kieu, dayCua: i => dayCua[i], get chon() { return chon; }, dsChon: ds,
     chonDs, chonVung: (id, them) => { const v = VUNG.find(x => x.id === id) || DAY.find(x => x.id === id); if (v) chonDs(v.ds, them); }, chonDen: (i, them) => chonDs([i], them), chonBen: m => chonDs(DAY.filter(d => d.mat === m).flatMap(d => d.ds)), buoc: k => { const a = ds(), i = k > 0 ? a[a.length - 1] : a[0], d = dayCua[i].ds; chonDs([d[(d.indexOf(i) + k + d.length) % d.length]]); },
-    batDau, xong, huy, dut, get dangKeo() { return !!moc; }, datHs, datDam, doDam, nhoSac, datMa, datSang, datKenh, mauSan: ma => { batDau(); mauSan(ma); }, chuyenMau, haiMau, canh, canhLa, lui: () => { if (huy()) return; dut(); if (cu.length) { moi.push(chup()); chuyen(cu.pop(), 200); } }, lai: () => { if (moc) return; dut(); if (moi.length) { cu.push(chup()); chuyen(moi.pop(), 200); } }, get coLui() { return cu.length > 0; }, get coLai() { return moi.length > 0; },
+    phat, get dangPhat() { return !!phim; }, theo: muc => { const s = chup(); theoCanh({ muc }).forEach(([i, q]) => { s[i] = q; }); return s; }, batDau, xong, huy, dut, get dangKeo() { return !!moc; }, datHs, datDam, doDam, nhoSac, datMa, datSang, datKenh, mauSan: ma => { batDau(); mauSan(ma); }, chuyenMau, haiMau, canh, canhLa, lui: () => { if (huy()) return; dut(); if (cu.length) { moi.push(chup()); chuyen(cu.pop(), 200); } }, lai: () => { if (moc) return; dut(); if (moi.length) { cu.push(chup()); chuyen(moi.pop(), 200); } }, get coLui() { return cu.length > 0; }, get coLai() { return moi.length > 0; },
     veGoc: () => { batDau(); doiSang(GOC.slice()); }, get laGoc() { return giong(den, GOC); }, nghe: f => { nhanh.push(f); bao(); }, bao, maHoa, giaiMa, mo, cuaMa,
     /** show another setting in the picture only (null: back to the real one) */ xem: s => { xem = s; moiDen.forEach(i => gui(i, s ? s[i] : den[i])); }, GOC, canhSau,
     /** own scenes of this visitor, kept in this browser */ cuaToi: { get ds() { return cat('-canh') || []; }, them(ten, anh) { const a = this.ds; a.push({ ten, anh, s: maHoa() }); return cat('-canh', a.slice(-12)); }, bo(k) { const a = this.ds; a.splice(k, 1); return cat('-canh', a); }, dat: a => cat('-canh', a) },
