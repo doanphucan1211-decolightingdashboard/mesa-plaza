@@ -207,3 +207,5 @@ input[type=range]:focus-visible{outline:none}input[type=range]:focus-visible::-w
 /* a visitor who may only look: scenes, views, power and print stay */
 .chi-xem :is(#luuCanh,#cach,#lui,#lai,#ve,#soSanh){display:none!important}
 .chi-xem .viec{display:flex;align-items:center;gap:8px}.chi-xem #pdf{margin-left:auto}
+/* only fields to type in show a text cursor; lamp codes and passwords can still be marked and copied */
+body{cursor:default;-webkit-user-select:none;user-select:none;caret-color:transparent}input:not([readonly]){-webkit-user-select:text;user-select:text;caret-color:auto}input[type=text],input[type=password],input:not([type]){cursor:text}input[readonly]{cursor:default;-webkit-user-select:text;user-select:text}a,summary,select,label:has(input[type=checkbox]),input[type=checkbox]{cursor:pointer}table,code{-webkit-user-select:text;user-select:text}

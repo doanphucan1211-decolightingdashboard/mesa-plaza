@@ -36,6 +36,15 @@ const tepTk = async h => { const r = await fetch('kho/nguoi/' + h + '.json', { c
 /** null = unknown name or wrong password */
 export async function vaoTk(ten, mk, nho) { const h = await soTk(ten), f = await tepTk(h); if (!f) return null; const khoa = await nhapAes(await thoTk(mk, tu64(f.muoi), f.lap), ['decrypt']); let q; try { q = await moTk(f, khoa, h); } catch (e) { return null; } await kho('readwrite', s => s.clear()); await cat('khach', { h, khoa, ten: q.ten, nho }); phien(true); return q; }
 
+// A link made for one account carries its opened key behind the #, which browsers never send to the server. Whoever has the link has the rights of that account, until the owner gives a new password or deletes it.
+const THE = /^#v=([0-9a-f]{20})\.([\w-]{43})$/;
+export const theTk = n => '#v=' + n.h + '.' + n.khoa.replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+/** signs in with such a link, for this visit, and takes the key out of the address. false = the link is no longer valid, null = no such link */
+async function vaoLink(chu) {
+  if (!location.hash.startsWith('#v=')) return null; const m = THE.exec(location.hash), bo = () => history.replaceState(history.state, '', location.pathname + location.search); if (chu) { bo(); return null; } if (!m) { bo(); return false; }
+  const h = m[1], f = await tepTk(h); let q = null; if (f) try { const khoa = await nhapAes(tu64(m[2].replace(/-/g, '+').replace(/_/g, '/') + '='), ['decrypt']); q = await moTk(f, khoa, h); await cat('khach', { h, khoa, ten: q.ten, nho: false }); phien(true); } catch (e) { if (e.name !== 'OperationError') throw e; } bo(); return !!q;
+}
+
 // ---- being signed in: the opened key stays in this browser (it cannot be read out), never the password
 const PHIEN = 'fs-phien', kho = (che, f) => new Promise((ok, sai) => { const r = indexedDB.open('fs-khoa', 1); r.onupgradeneeded = () => r.result.createObjectStore('k'); r.onerror = () => sai(r.error); r.onsuccess = () => { const d = r.result, t = d.transaction('k', che), q = f(t.objectStore('k')); t.oncomplete = () => { d.close(); ok(q.result); }; t.onerror = () => { d.close(); sai(t.error); }; }; });
 const phien = v => { try { if (v === undefined) return sessionStorage.getItem(PHIEN) === '1'; v ? sessionStorage.setItem(PHIEN, '1') : sessionStorage.removeItem(PHIEN); } catch (e) { /* private window */ } return false; };
@@ -52,9 +61,9 @@ export const danhSach = async (khoa, goc) => doc(await lay(khoa, 'ds', goc)), do
 export async function layQuyen(goc = '') { const r = await fetch(goc + 'kho/quyen.json', { cache: 'no-cache' }); if (!r.ok) throw new Error('quyen ' + r.status); return r.json(); }
 /** which design to show, and the way to its files. xin: the id asked for in the address. id missing in the answer = the visitor has to sign in */
 export async function vaoCua(xin) {
-  const Q = (await layQuyen()).tk, xem = Object.entries(Q).filter(([, t]) => t.khoa).map(([id, t]) => ({ id, ten: t.ten, nhom: t.nhom, con: t.con, khoa: t.khoa, chi: !!t.chi })), ra_ = {}; let id = xin, p8 = null; const chu = await dangGiu(), k = chu ? null : await dangGiu('khach');
+  const Q = (await layQuyen()).tk, xem = Object.entries(Q).filter(([, t]) => t.khoa).map(([id, t]) => ({ id, ten: t.ten, nhom: t.nhom, con: t.con, khoa: t.khoa, chi: !!t.chi })), ra_ = {}; let id = xin, p8 = null; const chu = await dangGiu(), link = await vaoLink(chu), k = chu ? null : await dangGiu('khach');
   if (chu) { id = id || (xem[0] || {}).id || Object.keys(Q)[0]; if (Q[id]) try { p8 = await lay(chu.khoa, 'k-' + id); ra_.chu = true; } catch (e) { if (e.name !== 'OperationError') throw e; await ra(); } }
   if (k) { const f = await tepTk(k.h); let q = null; if (f) try { q = await moTk(f, k.khoa, k.h); } catch (e) { /* the password was changed */ } if (!q) await ra(); else { ra_.khach = q.ten; for (const t of q.xem) { const c = xem.find(x => x.id === t.id); if (c) c.chi = c.chi && !!t.chi; else if (Q[t.id]) xem.push(t); } } }
-  const thu = Object.keys(Q), dau = (xem[0] || {}).id; xem.sort((a, b) => thu.indexOf(a.id) - thu.indexOf(b.id)); id = id || dau; const t = xem.find(x => x.id === id); if (!p8 && t) p8 = tu64(t.khoa); ra_.xem = xem.map(({ id, ten, nhom, con }) => ({ id, ten, nhom, con })); if (!p8) return ra_;
+  const thu = Object.keys(Q), dau = (xem[0] || {}).id; xem.sort((a, b) => thu.indexOf(a.id) - thu.indexOf(b.id)); id = id || dau; const t = xem.find(x => x.id === id); if (!p8 && t) p8 = tu64(t.khoa); ra_.xem = xem.map(({ id, ten, nhom, con }) => ({ id, ten, nhom, con })); if (link === false) ra_.hetLink = true; if (!p8) return ra_;
   const khoa = await nhapP8(p8), m = doc(await lay(khoa, id + '/ds')); return { ...ra_, id, cong: !!Q[id].khoa, chiXem: !ra_.chu && !!(t && t.chi), nap: async t => { if (t === 'canh.json') return new Response(await lay(khoa, 'canh-' + id)); if (!m[t]) throw new Error('khong co ' + t); return new Response(await lay(khoa, id + '/' + m[t]), { status: 200 }); } };
 }
