@@ -14,14 +14,14 @@
 <meta property="og:title" content="Mesa Plaza: màu đèn mặt tiền">
 <meta property="og:description" content="Xoay công trình, đổi màu từng tầng, từng đèn và xem công suất đang dùng.">
 <meta property="og:image" content="https://doanphucan1211-decolightingdashboard.github.io/mesa-plaza/anh/chia-se.jpg">
-<link rel="stylesheet" href="kieu.css?v=ff84113f24">
+<link rel="stylesheet" href="kieu.css?v=5f869c1861">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="i-lui" viewBox="0 0 20 20"><path d="M7.5 4.5 4 8l3.5 3.5M4.5 8H12a4 4 0 0 1 0 8H8"/></symbol>
 <symbol id="i-lai" viewBox="0 0 20 20"><path d="M12.5 4.5 16 8l-3.5 3.5M15.5 8H8a4 4 0 0 0 0 8h4"/></symbol>
 <symbol id="i-tai" viewBox="0 0 20 20"><path d="M10 3.5V12M6.5 8.8l3.5 3.5 3.5-3.5M4 16h12"/></symbol>
-<symbol id="i-cong" viewBox="0 0 20 20"><path d="M10 4.5v11M4.5 10h11"/></symbol>
+<symbol id="i-ngam" viewBox="0 0 20 20"><circle cx="10" cy="10" r="4.6"/><path d="M10 2.6v3M10 14.4v3M2.6 10h3M14.4 10h3"/></symbol><symbol id="i-cong" viewBox="0 0 20 20"><path d="M10 4.5v11M4.5 10h11"/></symbol>
 <symbol id="i-tru" viewBox="0 0 20 20"><path d="M4.5 10h11"/></symbol>
 <symbol id="i-canh" viewBox="0 0 20 20"><path d="M3.5 4.5h13v11h-13zM3.5 12.8l3.6-3.3 3 2.6 2.3-2 4.1 3.4"/></symbol>
 <symbol id="i-vung" viewBox="0 0 20 20"><path d="M5 16.5v-13h10v13M3 16.5h14M5 8h10M5 12.2h10"/></symbol>
@@ -49,7 +49,7 @@
       <nav class="goc" id="goc" aria-label="Góc nhìn"></nav>
       <div class="cong-cu" id="congCu"><button id="canhQuan" aria-pressed="true" title="Hiện hoặc ẩn phố, cây và nhà xung quanh"><svg><use href="#i-cay"/></svg><span>Cảnh quan</span></button><button id="nhanDen" aria-pressed="false" title="Hiện hoặc ẩn tên và đường chỉ tới từng tầng đèn"><svg><use href="#i-the"/></svg><span>Nhãn đèn</span></button><button id="doRoi" aria-pressed="false" title="Tô màu theo độ rọi trên tường, đơn vị lux"><svg><use href="#i-roi"/></svg><span>Độ rọi</span></button><i></i><button id="soSanh" aria-pressed="false" title="Nhấn giữ để xem"><svg><use href="#i-so"/></svg><span>So sánh</span></button><button id="chiaSe" title="Chép link có màu đang chỉnh"><svg><use href="#i-gui"/></svg><span>Chia sẻ</span></button><button id="trinhMo" title="Xem toàn màn hình"><svg><use href="#i-chieu"/></svg><span>Trình chiếu</span></button><button id="dangNhap" title="Dành cho chủ trang"><svg><use href="#i-nguoi"/></svg><span>Đăng nhập</span></button></div></header>
     <div class="tuy-chon" id="tuyChon" hidden></div>
-    <div class="zoom"><button id="gan" title="Phóng to" aria-label="Phóng to"><svg><use href="#i-cong"/></svg></button><button id="xa" title="Thu nhỏ" aria-label="Thu nhỏ"><svg><use href="#i-tru"/></svg></button></div>
+    <div class="zoom"><button id="xemGan" title="Xem gần đèn" aria-label="Xem gần đèn"><svg><use href="#i-ngam"/></svg></button><button id="gan" title="Phóng to" aria-label="Phóng to"><svg><use href="#i-cong"/></svg></button><button id="xa" title="Thu nhỏ" aria-label="Thu nhỏ"><svg><use href="#i-tru"/></svg></button></div>
     <div class="thang" id="thang" hidden aria-label="Thang độ rọi, lux"><i></i><p><span>2,5</span><span>5</span><span>10</span><span>20</span><span>40</span><span>80</span><span>160 lux</span></p></div>
     <div class="trinh-thanh" id="trinhThanh" hidden><button id="trinhLui" aria-label="Cảnh trước"><svg><use href="#i-truoc"/></svg></button><p id="trinhTen" role="status"></p><button id="trinhToi" aria-label="Cảnh sau"><svg><use href="#i-sau"/></svg></button><button id="trinhThoat">Thoát</button></div>
     <p class="chi" id="chi" hidden></p>
@@ -90,6 +90,6 @@
 </div>
 <div class="bao" id="bao" role="status" hidden></div>
 <noscript><p class="hong">Trang này cần bật JavaScript.</p></noscript>
-<script type="module" src="giao_dien.js?v=ff84113f24"></script>
+<script type="module" src="giao_dien.js?v=5f869c1861"></script>
 </body>
 </html>

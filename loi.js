@@ -1,5 +1,5 @@
 // What every lamp is set to, which lamps are chosen, and the watts that go with it. No page code and no project numbers in here: DA = du_an.json, M = colour model (mau.js).
-import { kep, mauTuHex, hexTuMau, docHex, hsv, tuHsv, chuan1, lin, srgb } from './mau.js?v=ff84113f24';
+import { kep, mauTuHex, hexTuMau, docHex, hsv, tuHsv, chuan1, lin, srgb } from './mau.js?v=5f869c1861';
 const thuong = t => t[0].toLowerCase() + t.slice(1), hai = (v, n) => Math.round(v).toString(16).padStart(n, '0');
 
 /** DEN: lamps from the data file (g, t, s, c, a, d, L, dv); mau(i, rgb): light of lamp i for the picture, linear RGB per thousand lumens */
@@ -11,10 +11,10 @@ export function taoLoi(DA, DEN, M, { mau }) {
   // ---- lamp settings: c colour (linear, largest part 1), ma its code, l level 0..1, r how the lamp makes it. one code is always one colour
   const nho = new Map(DA.mau.filter(m => m.c).map(m => [m.ma, m.c])), cuaMa = ma => { if (!nho.has(ma)) nho.set(ma, mauTuHex(ma) || [1, 1, 1]); return nho.get(ma); }, TEN = new Map(DA.mau.map(m => [m.ma, m.ten])), TENX = new Map([...(DA.mau_dip || []), ...DA.mau].map(m => [m.ma, m.ten])), MA0 = DA.mau[0].ma;
   const lamp = (c, ma, l, i, r) => ({ c, ma, l, r: r || M.cachPha(c, kieu(i)) }), den = [], nhanh = []; let chon = new Set(moiDen), cu = [], moi = [], moc = null, tw = 0, toiDau = null, cho = false, tiLe = null;
-  const sangCua = s => { const k = s.r.lm * s.l / 1000 * DA.bao_tri; return s.r.anh.map(v => v * k); }, gui = (i, s = den[i]) => mau(i, sangCua(s)), dat = (i, s) => { den[i] = s; if (!xem) gui(i); }; let xem = null;
+  const sangCua = s => { const k = s.r.lm * s.l / 1000 * DA.bao_tri; return s.r.anh.map(v => v * k); }, kenhCua = s => [0, 1, 2, 3].map(j => (s.r.d[j] || 0) * s.l), /* how hard each chip works, 0..1: its DMX level */ gui = (i, s = den[i]) => mau(i, sangCua(s), kenhCua(s)), dat = (i, s) => { den[i] = s; if (!xem) gui(i); }; let xem = null;
   const bao = () => { if (cho) return; cho = true; requestAnimationFrame(() => { cho = false; for (const f of nhanh) f(api); }); };
   // GOC: what 'back' goes to, DAU: what the page opens with
-  const theoCanh = q => q.s ? (giaiMa(q.s) || den).map((s, i) => [i, s]) : MOI.map(i => { const m = q.muc[dayCua[i].vung]; if (!m) return null; const s = lamp(cuaMa(m[0]), m[0], 0, i); s.l = chot(m[1] <= 1 ? m[1] : Math.min(1, m[1] / s.r.lm), i); return [i, s]; }).filter(Boolean);
+  const theoCanh = q => q.s ? (giaiMa(q.s) || den).map((s, i) => [i, s]) : moiDen.map(i => { const m = q.muc[dayCua[i].vung]; if (!m) return null; const s = lamp(cuaMa(m[0]), m[0], 0, i); s.l = chot(m[1] <= 1 ? m[1] : Math.min(1, m[1] / s.r.lm), i); return [i, s]; }).filter(Boolean);
   moiDen.forEach(i => { den[i] = lamp(cuaMa(MA0), MA0, 1, i); }); theoCanh(DA.canh.find(q => q.goc) || DA.canh[0]).forEach(([i, s]) => { den[i] = s; }); const GOC = den.slice(); if (!DA.canh[0].goc) theoCanh(DA.canh[0]).forEach(([i, s]) => { den[i] = s; }); const DAU = den.slice(); moiDen.forEach(i => gui(i));
 
   // ---- undo
@@ -75,7 +75,7 @@ export function taoLoi(DA, DEN, M, { mau }) {
   const haiMau = huong => { const f = haiDau(huong), a = mauDs(), K = chuan(), k = a.filter(i => kieu(i) === K); if (!a.length) return null; const x = k.reduce((p, i) => f(i) < f(p) ? i : p), y = a.reduce((p, i) => f(i) > f(p) ? i : p), g = i => ({ ma: den[i].ma, sang: M.bang(den[i].c, den[i].l, kieu(i), K) }); return [g(x), g(y)]; };
 
   // ---- scenes: the whole facade at once; what is chosen stays chosen, white lamps stay as they are
-  const canhSau = k => { if (DA.canh[k].goc) return GOC.slice(); const s = chup(); theoCanh(DA.canh[k]).forEach(([i, q]) => { s[i] = q; }); return s; }, canh = k => { batDau(); doiSang(canhSau(k)); }, canhLa = k => DA.canh[k].goc ? giong(den, GOC) : DA.canh[k].s ? maHoa() === DA.canh[k].s : theoCanh(DA.canh[k]).every(([i, s]) => !den[i].r.rieng && den[i].ma === s.ma && Math.abs(den[i].l - s.l) < .003);
+  const /* a scene is the whole house: lamps it does not name are as at the start */ canhDu = q => { const s = q.s ? chup() : GOC.slice(); theoCanh(q).forEach(([i, x]) => { s[i] = x; }); return s; }, canhSau = k => DA.canh[k].goc ? GOC.slice() : canhDu(DA.canh[k]), canh = k => { batDau(); doiSang(canhSau(k)); }, canhLa = k => DA.canh[k].goc ? giong(den, GOC) : DA.canh[k].s ? maHoa() === DA.canh[k].s : theoCanh(DA.canh[k]).every(([i, s]) => !den[i].r.rieng && den[i].ma === s.ma && Math.abs(den[i].l - s.l) < .003);
   const mo = chu => { const s = giaiMa(chu); if (!s) return false; batDau(); doiSang(s); return true; };
 
   // ---- figures. W at the lamp; tuong duong at the mains with the efficiency of the drivers
@@ -92,7 +92,7 @@ export function taoLoi(DA, DEN, M, { mau }) {
   const api = {
     DA, M, D, den, VUNG, DAY, MAT, SO, kenh, watt, wattMax, tom, sac, nhin, css, tenChon, vungChon, vungCua, trang, batTat: bt, kieu, dayCua: i => dayCua[i], get chon() { return chon; }, dsChon: ds,
     chonDs, chonVung: (id, them) => { const v = VUNG.find(x => x.id === id) || DAY.find(x => x.id === id); if (v) chonDs(v.ds, them); }, chonDen: (i, them) => chonDs([i], them), chonBen: m => chonDs(DAY.filter(d => d.mat === m).flatMap(d => d.ds)), buoc: k => { const a = ds(), i = k > 0 ? a[a.length - 1] : a[0], d = dayCua[i].ds; chonDs([d[(d.indexOf(i) + k + d.length) % d.length]]); },
-    phat, /** light of all lamps for the picture, three numbers each */ anhSang: a => Float32Array.from(a.flatMap(sangCua)), get dangPhat() { return !!phim; }, theo: muc => { const s = chup(); theoCanh({ muc }).forEach(([i, q]) => { s[i] = q; }); return s; }, batDau, xong, huy, dut, get dangKeo() { return !!moc; }, datHs, datDam, doDam, nhoSac, datMa, datSang, datKenh, mauSan: ma => { batDau(); mauSan(ma); }, chuyenMau, haiMau, canh, canhLa, lui: () => { if (huy()) return; dut(); if (cu.length) { moi.push(chup()); chuyen(cu.pop(), 200); } }, lai: () => { if (moc) return; dut(); if (moi.length) { cu.push(chup()); chuyen(moi.pop(), 200); } }, get coLui() { return cu.length > 0; }, get coLai() { return moi.length > 0; },
+    phat, /** light of all lamps for the picture, three numbers each */ anhSang: a => Object.assign(Float32Array.from(a.flatMap(sangCua)), { kenh: Float32Array.from(a.flatMap(kenhCua)) }), get dangPhat() { return !!phim; }, theo: muc => canhDu({ muc }), batTat: bt, batDau, xong, huy, dut, get dangKeo() { return !!moc; }, datHs, datDam, doDam, nhoSac, datMa, datSang, datKenh, mauSan: ma => { batDau(); mauSan(ma); }, chuyenMau, haiMau, canh, canhLa, lui: () => { if (huy()) return; dut(); if (cu.length) { moi.push(chup()); chuyen(cu.pop(), 200); } }, lai: () => { if (moc) return; dut(); if (moi.length) { cu.push(chup()); chuyen(moi.pop(), 200); } }, get coLui() { return cu.length > 0; }, get coLai() { return moi.length > 0; },
     veGoc: () => { batDau(); doiSang(GOC.slice()); }, get laGoc() { return giong(den, GOC); }, nghe: f => { nhanh.push(f); bao(); }, bao, maHoa, giaiMa, mo, cuaMa,
     /** show another setting in the picture only (null: back to the real one) */ xem: s => { xem = s; moiDen.forEach(i => gui(i, s ? s[i] : den[i])); }, GOC, canhSau,
     /** own scenes of this visitor, kept in this browser */ cuaToi: { get ds() { return cat('-canh') || []; }, them(ten, anh) { const a = this.ds; a.push({ ten, anh, s: maHoa() }); return cat('-canh', a.slice(-12)); }, bo(k) { const a = this.ds; a.splice(k, 1); return cat('-canh', a); }, dat: a => cat('-canh', a) },
