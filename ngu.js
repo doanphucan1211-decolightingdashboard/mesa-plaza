@@ -1,6 +1,7 @@
 // Two languages. The page is written in Vietnamese; this file turns every shown text into English at the moment it is shown, so nothing else has to know the language.
 // Texts of the building (floors, colours, occasions) come from "en" in du_an.json. An unknown text stays Vietnamese.
 const TU = {
+  'Mẫu xe, người trên phố': 'Cars and people in the street',
   'Cả tòa nhà': 'Building', 'mọi đèn': 'all lights', 'Nhiều vùng': 'Several areas', 'Nhiều màu': 'Mixed', 'Cả nhà': 'All', 'Cả tầng': 'Whole floor', 'Cả dãy': 'Full line', 'Của tôi': 'My scenes',
   'Mô hình 3D. Phím mũi tên để xoay, phím cộng và trừ để zoom.': '3D model. Arrow keys turn it, plus and minus keys zoom.', 'Vùng đèn': 'Lighting area', 'Góc nhìn': 'View', 'Ngôn ngữ': 'Language',
   'Hiện hoặc ẩn phố, cây và nhà xung quanh': 'Show or hide the street, trees and nearby buildings', 'Cảnh quan': 'Surroundings', 'Hiện hoặc ẩn tên và đường chỉ tới từng tầng đèn': 'Show or hide the name of each floor of lights', 'Nhãn đèn': 'Labels', 'Tô màu theo độ rọi trên tường, đơn vị lux': 'Colour the walls by light level, in lux', 'Độ rọi': 'Light level', 'Nhấn giữ để xem': 'Press and hold to see', 'So sánh': 'Compare', 'Xem bản gốc': 'See the original', 'Chép link có màu đang chỉnh': 'Copy a link with the current colours', 'Chia sẻ': 'Share', 'Xem toàn màn hình': 'View full screen', 'Trình chiếu': 'Slide show',
