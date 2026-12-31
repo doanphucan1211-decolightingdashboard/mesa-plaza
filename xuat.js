@@ -1,5 +1,5 @@
 // The window before a PDF is made: which scenes go in, one page each.
-import { ghi } from './ngu.js?v=702071bc62';
+import { ghi } from './ngu.js?v=e932025157';
 /** nhom: [{ ten, canh: [{ ten, anh (address, or a promise of one), nay (on the screen now) }] }]; lam(chosen scenes, tien(done, all), dung()) makes the file. tao: element maker of the page */
 export function moXuat({ nhom, tao, lam }) {
   const chon = new Set(), tatCa = nhom.flatMap(n => n.canh); let dang = false, bo = false; tatCa.filter(c => c.nay).slice(0, 1).forEach(c => chon.add(c));

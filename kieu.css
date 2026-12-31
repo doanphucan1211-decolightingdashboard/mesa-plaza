@@ -206,8 +206,6 @@ input[type=range]:focus-visible{outline:none}input[type=range]:focus-visible::-w
 @media (max-width:1100px) and (min-width:821px) and (min-height:561px){.goc{gap:0}.goc button{padding:0 6px;font-size:13px}.goc button::after{left:6px;right:6px}.cong-cu .ic,.cong-cu button{width:32px}}
 .cong-tac{grid-template-columns:1fr 1fr}.dims .gat{position:relative;justify-self:start;width:38px;height:22px;border-radius:11px;background:#3a3e44;transition:background-color .16s}.dims .gat i{position:absolute;left:3px;top:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:transform .18s var(--em)}.dims .gat[aria-checked=true]{background:#ffd29b}.dims .gat[aria-checked=true] i{transform:translateX(16px)}
 /* a visitor who may only look: scenes, views, power and print stay */
-.chi-xem :is(#luuCanh,#cach,#lui,#lai,#ve,#soSanh){display:none!important}
-.chi-xem .viec{display:flex;align-items:center;gap:8px}.chi-xem #pdf{margin-left:auto}
 /* only fields to type in show a text cursor; lamp codes and passwords can still be marked and copied */
 body{cursor:default;-webkit-user-select:none;user-select:none;caret-color:transparent}input:not([readonly]){-webkit-user-select:text;user-select:text;caret-color:auto}input[type=text],input[type=password],input:not([type]){cursor:text}input[readonly]{cursor:default;-webkit-user-select:text;user-select:text}a,summary,select,label:has(input[type=checkbox]),input[type=checkbox]{cursor:pointer}table,code{-webkit-user-select:text;user-select:text}
 /* scenes that move */
