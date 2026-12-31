@@ -1,9 +1,9 @@
 // Writing into the page's own repository, only from the owner's browser and with a key the owner makes on GitHub. All files of one change go up as one commit, so visitors never see half of it.
-import { cat, b64 } from './khoa.js?v=2d3638c52e'; import { ghi, thuoc, THUOC } from './ngu.js?v=2d3638c52e';
+import { cat, b64 } from './khoa.js?v=4c55e64ec2'; import { ghi, thuoc, THUOC } from './ngu.js?v=4c55e64ec2';
 export const tao = (t, a = {}, ...c) => { const e = document.createElement(t); for (const k in a) if (a[k] !== undefined && a[k] !== false) k === 'text' ? ghi(e, a[k]) : THUOC.includes(k) ? thuoc(e, k, a[k]) : k.startsWith('on') ? e.addEventListener(k.slice(2), a[k]) : e.setAttribute(k, a[k] === true ? '' : a[k]); e.append(...c.filter(Boolean)); return e; };
 // one key per repository; 'gh' is where the first version kept it
 const maCua = async repo => await cat('gh:' + repo) || await cat('gh'), boMa = async repo => { await cat('gh:' + repo, null); await cat('gh', null); };
-const goi = (repo, khoa) => async (p, m = 'GET', b, tho) => { const r = await fetch('https://api.github.com/repos/' + repo + p, { method: m, cache: 'no-store', headers: { ...(khoa ? { Authorization: 'Bearer ' + khoa } : {}), Accept: 'application/vnd.github.' + (tho ? 'raw+json' : 'v3+json') }, body: b && JSON.stringify(b) }); if (!r.ok) throw Object.assign(new Error('github ' + r.status), { ma: r.status }); return tho ? r.arrayBuffer() : r.json(); };
+const goi = (repo, khoa) => async (p, m = 'GET', b, tho) => { const r = await fetch('https://api.github.com/repos/' + repo + p, { method: m, cache: 'no-store', headers: { ...(khoa ? { Authorization: 'Bearer ' + khoa } : {}), Accept: 'application/vnd.github.' + (tho ? 'raw+json' : 'v3+json') }, body: b && JSON.stringify(b) }); if (!r.ok) throw Object.assign(new Error('github ' + r.status), { ma: r.status, dong: r.status === 429 || r.status === 403 && (r.headers.get('retry-after') || r.headers.get('x-ratelimit-remaining') === '0') }); return tho ? r.arrayBuffer() : r.json(); };
 const docTai = (g, dau) => async t => { try { return await g('/contents/' + t + '?ref=' + dau, 'GET', undefined, true); } catch (e) { if (e.ma === 404) return null; throw e; } };
 /** the newest files, also when the page itself still shows the state of a minute ago */
 export async function docMoi(repo) { const g = goi(repo, await maCua(repo).catch(() => null)); return docTai(g, (await g('/git/ref/heads/main')).object.sha); }
@@ -23,4 +23,4 @@ function hoiMa(repo, nhac) {
   });
 }
 /** runs viec() with a key that works; false = the owner closed the question */
-export async function voiMa(repo, viec) { let nhac = ''; for (;;) { if (!await maCua(repo) && !await hoiMa(repo, nhac)) return false; try { await viec(); return true; } catch (e) { if (![401, 403, 404].includes(e.ma)) throw e; await boMa(repo); nhac = 'Mã này không dùng được hoặc đã hết hạn. Tạo mã mới rồi dán lại.'; } } }
+export async function voiMa(repo, viec) { let nhac = ''; for (;;) { if (!await maCua(repo) && !await hoiMa(repo, nhac)) return false; try { await viec(); return true; } catch (e) { if (e.dong || ![401, 403, 404].includes(e.ma)) throw e; await boMa(repo); nhac = e.ma === 401 ? 'Mã này không dùng được hoặc đã hết hạn. Tạo mã mới rồi dán lại.' : 'Mã này chưa có quyền ghi vào ' + repo.split('/')[1] + '. Xem lại bước 2 và 3 rồi tạo mã mới.'; } } }
