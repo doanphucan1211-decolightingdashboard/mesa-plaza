@@ -215,7 +215,7 @@ const FS_PHIM = FS_TONE.replace('uniform sampler2D a;uniform sampler2D b;', TROI
 const VS_DO = DAU + `in vec3 p;uniform mat4 uM;out vec3 P;void main(){P=p;gl_Position=uM*vec4(p,1.);}`;
 const FS_DO = DAU + `in vec3 P;out vec4 o;uniform vec3 uEye;void main(){vec3 e=fract(min(length(P-uEye)/800.,.9999)*vec3(1.,255.,65025.));e-=e.yzz*vec3(1./255.,1./255.,0.);o=vec4(e,1.);}`;
 // ---------------------------------------------------------------- engine
-import { taoXe } from './xe.js?v=e932025157';
+import { taoXe } from './xe.js?v=1af8517da8';
 export async function taoMay(cv, DA, goc, bao) {
   const gl = cv.getContext('webgl2', { antialias: false, alpha: false, depth: false, powerPreference: 'high-performance', preserveDrawingBuffer: false });
   if (!gl) throw new Error('webgl2');

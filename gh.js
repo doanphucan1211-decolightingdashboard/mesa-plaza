@@ -1,5 +1,5 @@
 // Writing into the page's own repository, only from the owner's browser and with a key the owner makes on GitHub. All files of one change go up as one commit, so visitors never see half of it.
-import { cat, b64 } from './khoa.js?v=e932025157'; import { ghi, thuoc, THUOC } from './ngu.js?v=e932025157';
+import { cat, b64 } from './khoa.js?v=1af8517da8'; import { ghi, thuoc, THUOC } from './ngu.js?v=1af8517da8';
 export const tao = (t, a = {}, ...c) => { const e = document.createElement(t); for (const k in a) if (a[k] !== undefined && a[k] !== false) k === 'text' ? ghi(e, a[k]) : THUOC.includes(k) ? thuoc(e, k, a[k]) : k.startsWith('on') ? e.addEventListener(k.slice(2), a[k]) : e.setAttribute(k, a[k] === true ? '' : a[k]); e.append(...c.filter(Boolean)); return e; };
 // one key per repository; 'gh' is where the first version kept it
 const maCua = async repo => await cat('gh:' + repo) || await cat('gh'), boMa = async repo => { await cat('gh:' + repo, null); await cat('gh', null); };
