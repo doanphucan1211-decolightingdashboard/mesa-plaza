@@ -1,10 +1,11 @@
 // Writing into the page's own repository, only from the owner's browser and with a key the owner makes on GitHub. All files of one change go up as one commit, so visitors never see half of it.
-import { cat, b64 } from './khoa.js?v=4c55e64ec2'; import { ghi, thuoc, THUOC } from './ngu.js?v=4c55e64ec2';
+import { cat, b64 } from './khoa.js?v=702071bc62'; import { ghi, thuoc, THUOC } from './ngu.js?v=702071bc62';
 export const tao = (t, a = {}, ...c) => { const e = document.createElement(t); for (const k in a) if (a[k] !== undefined && a[k] !== false) k === 'text' ? ghi(e, a[k]) : THUOC.includes(k) ? thuoc(e, k, a[k]) : k.startsWith('on') ? e.addEventListener(k.slice(2), a[k]) : e.setAttribute(k, a[k] === true ? '' : a[k]); e.append(...c.filter(Boolean)); return e; };
 // one key per repository; 'gh' is where the first version kept it
 const maCua = async repo => await cat('gh:' + repo) || await cat('gh'), boMa = async repo => { await cat('gh:' + repo, null); await cat('gh', null); };
 const goi = (repo, khoa) => async (p, m = 'GET', b, tho) => { const r = await fetch('https://api.github.com/repos/' + repo + p, { method: m, cache: 'no-store', headers: { ...(khoa ? { Authorization: 'Bearer ' + khoa } : {}), Accept: 'application/vnd.github.' + (tho ? 'raw+json' : 'v3+json') }, body: b && JSON.stringify(b) }); if (!r.ok) throw Object.assign(new Error('github ' + r.status), { ma: r.status, dong: r.status === 429 || r.status === 403 && (r.headers.get('retry-after') || r.headers.get('x-ratelimit-remaining') === '0') }); return tho ? r.arrayBuffer() : r.json(); };
-const docTai = (g, dau) => async t => { try { return await g('/contents/' + t + '?ref=' + dau, 'GET', undefined, true); } catch (e) { if (e.ma === 404) return null; throw e; } };
+// by the number of the file, never /contents/: there GitHub takes a small locked file for text and gives back other bytes
+const docTai = (g, dau) => { let cay = null; return async t => { const c = await (cay = cay || g('/git/trees/' + dau + '?recursive=1')), f = c.tree.find(x => x.path === t && x.type === 'blob'); if (!f) { if (c.truncated) throw new Error('cay bi cat'); return null; } return g('/git/blobs/' + f.sha, 'GET', undefined, true); }; };
 /** the newest files, also when the page itself still shows the state of a minute ago */
 export async function docMoi(repo) { const g = goi(repo, await maCua(repo).catch(() => null)); return docTai(g, (await g('/git/ref/heads/main')).object.sha); }
 /** sua(doc) gives Map(path -> bytes, text, or null to delete); it runs again when somebody else wrote in between */

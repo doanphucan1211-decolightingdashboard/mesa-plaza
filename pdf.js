@@ -1,6 +1,6 @@
 // Scenes as a PDF, one page each: the picture, the name, the power, the colour of every floor.
 // Own small PDF writer: JPEG pictures, real text with the embedded font, nothing is sent anywhere.
-import { bung } from './may.js?v=4c55e64ec2'; import { dich, so, ngu } from './ngu.js?v=4c55e64ec2';
+import { bung } from './may.js?v=702071bc62'; import { dich, so, ngu } from './ngu.js?v=702071bc62';
 const PW = 841.89, PH = 595.28, mm = 72 / 25.4, hex = b => b.toString(16).padStart(4, '0').toUpperCase(), f2 = v => (Math.round(v * 100) / 100).toString();
 const byte = s => { const a = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) a[i] = s.charCodeAt(i) & 255; return a; };
 

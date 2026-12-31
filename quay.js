@@ -1,7 +1,7 @@
 // Camera and pointing: turn, zoom, move, tap a lamp. Knows the canvas only; it says what was tapped, the page decides what that means.
-import { taoMay } from './may.js?v=4c55e64ec2';
-import { taoLoi } from './loi.js?v=4c55e64ec2';
-import { taoMau } from './mau.js?v=4c55e64ec2';
+import { taoMay } from './may.js?v=702071bc62';
+import { taoLoi } from './loi.js?v=702071bc62';
+import { taoMau } from './mau.js?v=702071bc62';
 const RAD = Math.PI / 180, kep = (v, a, b) => Math.min(b, Math.max(a, v));
 
 /** loads the building and joins picture, lamps and camera. tien(0..1) = progress; cham(i, {them, lai}) = lamp i was tapped (lai: its line was already chosen); khiGoc(k) = view k reached, -1 = free; khiDong() = first touch */
